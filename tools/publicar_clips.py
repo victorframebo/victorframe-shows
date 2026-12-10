@@ -6,6 +6,7 @@ Los videos sueltos en clips/originales se reparten solos según su forma.
 """
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -22,10 +23,10 @@ SECTIONS = {
     "2-shows": "shows",
     "3-giras": "giras",
     "4-verticales": "verticales",
-    "5-detras": "detras",
+    "5-otros": "otros",
 }
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".mts"}
-MAX_SECONDS = 60       # duración máxima de cada clip en la web
+MAX_SECONDS = 180      # duración máxima de cada clip en la web
 PORTADA_SECONDS = 20   # el video de portada va en bucle y sin sonido
 
 
@@ -65,15 +66,20 @@ def convert(src, name, hero, vertical):
                "-map", "0:v:0", *([] if hero else ["-map", "0:a:0?"]),
                "-vf", f"scale='min({width},iw)':-2,format=yuv420p",
                "-c:v", "libx264", "-preset", "medium", "-crf", "24",
-               "-maxrate", "2500k", "-bufsize", "5000k",
+               "-maxrate", "2000k", "-bufsize", "4000k",
                *audio, "-movflags", "+faststart", "-map_metadata", "-1", str(tmp))
         tmp.replace(video)
         ffmpeg("-i", str(video), "-vf", "thumbnail=90", "-frames:v", "1", "-q:v", "4", str(poster))
+        # Algunos originales traen fecha adelantada; sin esto se convertirían en cada publicación.
+        for output in (video, poster):
+            stamp = max(newest, output.stat().st_mtime)
+            os.utime(output, (stamp, stamp))
     return video, poster
 
 
 def title_parts(stem):
     """'Artista - Ciudad' se muestra como título y subtítulo."""
+    stem = re.sub(r"^\d{2} ", "", stem)  # "01 " al inicio solo sirve para ordenar
     title, _, subtitle = stem.replace("_", " ").partition(" - ")
     return title.strip(), subtitle.strip()
 
@@ -102,7 +108,7 @@ def main():
         keep.update({video.name, poster.name})
         title, subtitle = title_parts(path.stem)
         sections[section].append({
-            "title": title, "subtitle": subtitle,
+            "title": title, "subtitle": subtitle, "vertical": height > width,
             "video": f"clips/web/{video.name}", "poster": f"clips/web/{poster.name}",
         })
 

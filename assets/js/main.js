@@ -7,7 +7,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- clips ---------- */
-  const folders = { shows: "2-shows", giras: "3-giras", verticales: "4-verticales", detras: "5-detras" };
+  const folders = { shows: "2-shows", giras: "3-giras", verticales: "4-verticales", otros: "5-otros" };
   const player = $(".player");
   const playerVideo = $("video", player);
 
@@ -21,11 +21,13 @@
   player.addEventListener("close", () => { playerVideo.pause(); playerVideo.removeAttribute("src"); playerVideo.load(); });
   player.addEventListener("click", (e) => { if (e.target === player || e.target.closest("[data-close]")) player.close(); });
 
+  const empty = !Object.values(clips).some((list) => list.length);
+
   $$("[data-clips]").forEach((box) => {
     const key = box.dataset.clips;
     const list = clips[key] || [];
     if (!list.length) {
-      if (local) {
+      if (local && empty) {
         // Aviso solo para ti en tu computadora. El público no lo ve.
         const slot = document.createElement("p");
         slot.className = "slot";
@@ -39,7 +41,7 @@
     list.forEach((clip) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "clip";
+      b.className = clip.vertical ? "clip is-vertical" : "clip";
       const img = Object.assign(document.createElement("img"), { src: clip.poster, alt: "", loading: "lazy" });
       const label = document.createElement("span");
       label.textContent = clip.title;
@@ -56,8 +58,9 @@
     const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, poster: hero.poster, src: hero.video });
     v.autoplay = !still;
     $("[data-hero]").append(v);
+    if (hero.vertical) $(".hero").classList.add("hero-vertical");
   }
-  if (!local && !["shows", "giras", "verticales"].some((k) => (clips[k] || []).length)) {
+  if (!local && !["shows", "giras", "verticales", "otros"].some((k) => (clips[k] || []).length)) {
     $$('[data-needs-clips], .nav a[href="#videos"]').forEach((a) => a.remove());
   }
 

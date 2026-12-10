@@ -4,12 +4,13 @@ SUELTA AQUÍ TUS CLIPS
 2-shows       Aftermovies y momentos en vivo (horizontales).
 3-giras       Videos de gira (horizontales).
 4-verticales  Reels y TikToks (verticales).
-5-detras      Camerino, carretera, prueba de sonido.
+5-otros       Otros trabajos: cortometrajes, detrás del escenario.
 
 Si no sabes dónde va uno, déjalo suelto aquí: se reparte solo según su forma.
 
 El nombre del archivo es el título. Usa "Artista - Ciudad.mp4".
 
 Después: doble clic en "Publicar clips.command" (en la carpeta principal).
-Se publican como máximo 60 segundos de cada video (20 en la portada).
+Se publican como máximo 3 minutos de cada video (20 segundos en la portada).
+Un número al inicio ("01 ") sirve para ordenar y no se muestra.
 Tus originales se quedan en esta computadora; no se suben a GitHub.

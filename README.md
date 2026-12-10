@@ -9,6 +9,8 @@ Landing para que cantantes y grupos registren sus shows y giras. HTML, CSS y Jav
 
 Requiere `ffmpeg` y `python3`. Los originales no se suben a GitHub.
 
+La portada admite video horizontal o vertical.
+
 ## Cambiar contacto
 Edita `assets/js/config.js`. El formulario abre WhatsApp con el registro escrito; no guarda una base de datos
 salvo que se configure `formEndpoint`.

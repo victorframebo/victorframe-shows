@@ -16,4 +16,4 @@ Edita `assets/js/config.js`. El formulario abre WhatsApp con el registro escrito
 salvo que se configure `formEndpoint`.
 
 ## Estado
-Sin desplegar.
+Publicada con GitHub Pages: https://victorframebo.github.io/victorframe-shows/

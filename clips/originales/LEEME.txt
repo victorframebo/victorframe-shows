@@ -1,0 +1,15 @@
+SUELTA AQUÍ TUS CLIPS
+
+1-portada     El video de fondo de la primera pantalla (horizontal, 1 solo).
+2-shows       Aftermovies y momentos en vivo (horizontales).
+3-giras       Videos de gira (horizontales).
+4-verticales  Reels y TikToks (verticales).
+5-detras      Camerino, carretera, prueba de sonido.
+
+Si no sabes dónde va uno, déjalo suelto aquí: se reparte solo según su forma.
+
+El nombre del archivo es el título. Usa "Artista - Ciudad.mp4".
+
+Después: doble clic en "Publicar clips.command" (en la carpeta principal).
+Se publican como máximo 60 segundos de cada video (20 en la portada).
+Tus originales se quedan en esta computadora; no se suben a GitHub.

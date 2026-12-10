@@ -1,0 +1,8 @@
+clips/originales/**
+!clips/originales/**/
+!clips/originales/**/.gitkeep
+!clips/originales/LEEME.txt
+.DS_Store
+.claude/
+*.parcial.mp4
+__pycache__/

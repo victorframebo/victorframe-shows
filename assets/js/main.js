@@ -1,0 +1,185 @@
+(() => {
+  const cfg = window.VF_CONFIG || {};
+  const clips = window.VF_CLIPS || {};
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const local = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- clips ---------- */
+  const folders = { shows: "2-shows", giras: "3-giras", verticales: "4-verticales", detras: "5-detras" };
+  const player = $(".player");
+  const playerVideo = $("video", player);
+
+  function open(clip) {
+    playerVideo.src = clip.video;
+    playerVideo.poster = clip.poster;
+    $("p", player).textContent = [clip.title, clip.subtitle].filter(Boolean).join(", ");
+    player.showModal();
+    playerVideo.play().catch(() => {});
+  }
+  player.addEventListener("close", () => { playerVideo.pause(); playerVideo.removeAttribute("src"); playerVideo.load(); });
+  player.addEventListener("click", (e) => { if (e.target === player || e.target.closest("[data-close]")) player.close(); });
+
+  $$("[data-clips]").forEach((box) => {
+    const key = box.dataset.clips;
+    const list = clips[key] || [];
+    if (!list.length) {
+      if (local) {
+        // Aviso solo para ti en tu computadora. El público no lo ve.
+        const slot = document.createElement("p");
+        slot.className = "slot";
+        slot.innerHTML = `Aquí van tus videos. Suéltalos en <code>clips/originales/${folders[key]}</code> y abre <code>Publicar clips.command</code>.`;
+        box.append(slot);
+      } else {
+        box.closest(`[data-section="${key}"]`)?.setAttribute("hidden", "");
+      }
+      return;
+    }
+    list.forEach((clip) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "clip";
+      const img = Object.assign(document.createElement("img"), { src: clip.poster, alt: "", loading: "lazy" });
+      const label = document.createElement("span");
+      label.textContent = clip.title;
+      if (clip.subtitle) label.append(Object.assign(document.createElement("small"), { textContent: clip.subtitle }));
+      b.setAttribute("aria-label", `Reproducir ${clip.title} ${clip.subtitle || ""}`);
+      b.append(img, label);
+      b.addEventListener("click", () => open(clip));
+      box.append(b);
+    });
+  });
+
+  const hero = (clips.portada || [])[0];
+  if (hero) {
+    const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, poster: hero.poster, src: hero.video });
+    v.autoplay = !still;
+    $("[data-hero]").append(v);
+  }
+  if (!local && !["shows", "giras", "verticales"].some((k) => (clips[k] || []).length)) {
+    $$('[data-needs-clips], .nav a[href="#videos"]').forEach((a) => a.remove());
+  }
+
+  /* ---------- entrada suave ---------- */
+  document.documentElement.classList.add("js");
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  $$(".reveal").forEach((el) => io.observe(el));
+
+  /* ---------- contacto ---------- */
+  $$("[data-wa]").forEach((a) => (a.href = `https://wa.me/${cfg.whatsapp}`));
+  if (cfg.instagram) $$("[data-ig]").forEach((a) => { a.href = cfg.instagram; a.hidden = false; });
+
+  /* ---------- registro ---------- */
+  const form = $("#form");
+  const dates = $("#dates");
+  const done = $("#done");
+  let n = 0;
+
+  function addDate() {
+    n += 1;
+    const row = document.createElement("div");
+    row.className = "date-row";
+    row.innerHTML = `
+      <label class="field">Fecha<input type="date" name="fecha" required><small class="error"></small></label>
+      <label class="field">Ciudad<input name="ciudad" required><small class="error"></small></label>
+      <label class="field">País<input name="pais" required value="Bolivia"><small class="error"></small></label>
+      <label class="field">Lugar del show<input name="lugar" placeholder="Teatro, festival, local"><small class="error"></small></label>
+      <button type="button" class="btn btn-ghost btn-small remove">Quitar</button>`;
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    $('[name="fecha"]', row).min = d.toISOString().slice(0, 10);
+    $(".remove", row).addEventListener("click", () => { row.remove(); syncRemove(); });
+    dates.append(row);
+    syncRemove();
+  }
+  function syncRemove() {
+    const rows = $$(".date-row", dates);
+    rows.forEach((r) => ($(".remove", r).hidden = rows.length === 1));
+  }
+  function syncType() {
+    const solo = form.tipo.value === "Un show";
+    $("#add-date").hidden = solo;
+    if (solo) { $$(".date-row", dates).slice(1).forEach((r) => r.remove()); syncRemove(); }
+  }
+  addDate();
+  syncType();
+  $("#add-date").addEventListener("click", addDate);
+  form.addEventListener("change", (e) => e.target.name === "tipo" && syncType());
+  $$("[data-pick]").forEach((b) => b.addEventListener("click", () => {
+    done.hidden = true;
+    form.hidden = false;
+    $(`input[value="${b.dataset.pick}"]`, form).checked = true;
+    syncType();
+    $("#registro").scrollIntoView();
+  }));
+
+  function check(input) {
+    let msg = "";
+    const v = input.value.trim();
+    if (input.required && !v) msg = "Completa este dato.";
+    else if (input.name === "whatsapp" && v.replace(/\D/g, "").length < 8) msg = "Escribe el número completo, con código de país.";
+    else if (input.type === "email" && v && !input.validity.valid) msg = "Revisa el correo.";
+    else if (input.type === "date" && input.validity.rangeUnderflow) msg = "Elige una fecha desde hoy.";
+    input.setAttribute("aria-invalid", Boolean(msg));
+    const small = input.parentElement.querySelector(".error");
+    if (small) small.textContent = msg;
+    return !msg;
+  }
+  form.addEventListener("input", (e) => e.target.getAttribute("aria-invalid") === "true" && check(e.target));
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const bad = $$("input:not([type=radio]):not([type=checkbox])", form).filter((i) => !check(i));
+    $(".form-error", form).textContent = bad.length ? "Faltan datos. Revisa los campos marcados." : "";
+    if (bad.length) return bad[0].focus();
+
+    const get = (name) => (form.elements[name]?.value || "").trim();
+    const servicios = $$('[name="servicio"]:checked', form).map((c) => c.value);
+    const fechas = $$(".date-row", dates).map((r) => {
+      const val = (name) => $(`[name="${name}"]`, r).value.trim();
+      const [y, m, d] = val("fecha").split("-");
+      return `- ${d}/${m}/${y}, ${val("ciudad")}, ${val("pais")}${val("lugar") ? ` (${val("lugar")})` : ""}`;
+    });
+    const text = [
+      `Hola Victor, quiero registrar: ${form.tipo.value}`,
+      "",
+      `Artista o grupo: ${get("artista")}`,
+      get("genero") ? `Género: ${get("genero")}` : null,
+      `Contacto: ${get("contacto")}`,
+      `WhatsApp: ${get("whatsapp")}`,
+      get("email") ? `Correo: ${get("email")}` : null,
+      get("enlace") ? `Enlace: ${get("enlace")}` : null,
+      "",
+      "Fechas:",
+      ...fechas,
+      "",
+      `Necesito: ${servicios.join(", ") || "Por definir"}`,
+      get("notas") ? `Notas: ${get("notas")}` : null,
+    ].filter((line) => line !== null).join("\n");
+
+    $("#summary").textContent = text;
+    $("#send-wa").href = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`;
+    form.hidden = true;
+    done.hidden = false;
+    done.focus();
+
+    if (cfg.formEndpoint) {
+      fetch(cfg.formEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ registro: text }),
+      }).catch(() => {}); // WhatsApp sigue siendo el envío principal
+    }
+  });
+
+  $("#edit").addEventListener("click", () => { done.hidden = true; form.hidden = false; });
+  $("#copy").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    try { await navigator.clipboard.writeText($("#summary").textContent); btn.textContent = "Copiado"; }
+    catch { btn.textContent = "Selecciona el texto y cópialo"; }
+    setTimeout(() => (btn.textContent = "Copiar resumen"), 2500);
+  });
+})();

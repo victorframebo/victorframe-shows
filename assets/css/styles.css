@@ -80,6 +80,11 @@ h3{font-size:clamp(1.35rem,2.2vw,1.9rem)}
 .clip:hover img,.clip:hover video{transform:scale(1.04)}
 .clip span{position:absolute;inset:auto 0 0;padding:2.5rem 1.1rem 1rem;background:linear-gradient(transparent,rgba(16,15,13,.9));font-weight:700}
 .clip small{display:block;color:var(--soft);font-weight:400}
+.clip-open{position:absolute;inset:0;width:100%;background:none;border:0;padding:0;cursor:pointer;overflow:hidden;color:inherit;text-align:left;font:inherit}
+.clip-open:focus-visible{outline-offset:-4px}
+.clip-sound{position:absolute;top:.6rem;right:.6rem;z-index:1;min-height:40px;padding:0 .85rem;border:1px solid rgba(250,249,246,.45);border-radius:999px;background:rgba(16,15,13,.72);color:var(--paper);font-family:inherit;font-weight:700;font-size:.8rem;cursor:pointer}
+.clip-sound[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.hero-sound{top:100px;right:var(--pad)}
 .slot{grid-column:1/-1;flex:1 0 100%;border:1px dashed var(--line);padding:2.5rem 1.25rem;color:var(--soft);text-align:center}
 .slot code{color:var(--accent-light);overflow-wrap:anywhere}
 
@@ -88,6 +93,7 @@ h3{font-size:clamp(1.35rem,2.2vw,1.9rem)}
 .rail .clip.is-vertical{flex-basis:min(68%,290px);aspect-ratio:9/16}
 @media (min-width:901px){
   .hero-vertical::after{display:none}
+  .hero-vertical .hero-sound{top:auto;bottom:64px;right:calc(var(--pad) + 1.75rem)}
   .hero-vertical .hero-media video{position:absolute;top:116px;right:calc(var(--pad) + 1rem);height:calc(100% - 164px);width:auto;aspect-ratio:9/16}
   .hero-vertical .hero-copy{max-width:min(46rem,calc(100% - (100dvh - 164px) * .5625 - 3rem))}
   .hero-vertical h1{font-size:clamp(2.7rem,5.4vw,5.5rem)}

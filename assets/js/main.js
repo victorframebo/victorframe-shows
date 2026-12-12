@@ -11,7 +11,31 @@
   const player = $(".player");
   const playerVideo = $("video", player);
 
+  /* ---------- sonido: solo un video suena a la vez ---------- */
+  let stopSound = null;
+  function silence() {
+    if (stopSound) stopSound();
+    stopSound = null;
+  }
+  function soundLabel(btn, on) {
+    btn.textContent = on ? "Silenciar" : "Activar sonido";
+    btn.setAttribute("aria-pressed", String(on));
+  }
+  // Si el video que suena sale de la pantalla, se calla.
+  const away = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting && e.target.querySelector('[aria-pressed="true"]')) silence();
+  }));
+
+  function playInCard(card, clip, btn) {
+    const v = Object.assign(document.createElement("video"), { src: clip.video, poster: clip.poster, loop: true, playsInline: true });
+    $("img", card).after(v);
+    stopSound = () => { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); soundLabel(btn, false); };
+    soundLabel(btn, true);
+    v.play().catch(silence);
+  }
+
   function open(clip) {
+    silence();
     playerVideo.src = clip.video;
     playerVideo.poster = clip.poster;
     $("p", player).textContent = [clip.title, clip.subtitle].filter(Boolean).join(", ");
@@ -39,9 +63,11 @@
       return;
     }
     list.forEach((clip) => {
+      const card = document.createElement("div");
+      card.className = clip.vertical ? "clip is-vertical" : "clip";
       const b = document.createElement("button");
       b.type = "button";
-      b.className = clip.vertical ? "clip is-vertical" : "clip";
+      b.className = "clip-open";
       const img = Object.assign(document.createElement("img"), { src: clip.poster, alt: "", loading: "lazy" });
       const label = document.createElement("span");
       label.textContent = clip.title;
@@ -49,7 +75,16 @@
       b.setAttribute("aria-label", `Reproducir ${clip.title} ${clip.subtitle || ""}`);
       b.append(img, label);
       b.addEventListener("click", () => open(clip));
-      box.append(b);
+      const sound = Object.assign(document.createElement("button"), { type: "button", className: "clip-sound" });
+      soundLabel(sound, false);
+      sound.addEventListener("click", () => {
+        const on = sound.getAttribute("aria-pressed") === "true";
+        silence();
+        if (!on) playInCard(card, clip, sound);
+      });
+      card.append(b, sound);
+      away.observe(card);
+      box.append(card);
     });
   });
 
@@ -58,6 +93,19 @@
     const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, poster: hero.poster, src: hero.video });
     v.autoplay = !still;
     $("[data-hero]").append(v);
+    const sound = Object.assign(document.createElement("button"), { type: "button", className: "clip-sound hero-sound" });
+    soundLabel(sound, false);
+    sound.addEventListener("click", () => {
+      const on = sound.getAttribute("aria-pressed") === "true";
+      silence();
+      if (on) return;
+      v.muted = false;
+      v.play().catch(() => {});
+      soundLabel(sound, true);
+      stopSound = () => { v.muted = true; soundLabel(sound, false); };
+    });
+    $(".hero").append(sound);
+    away.observe($(".hero"));
     if (hero.vertical) $(".hero").classList.add("hero-vertical");
   }
   if (!local && !["shows", "giras", "verticales", "otros"].some((k) => (clips[k] || []).length)) {

@@ -27,7 +27,7 @@ SECTIONS = {
 }
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".mts"}
 MAX_SECONDS = 180      # duración máxima de cada clip en la web
-PORTADA_SECONDS = 20   # el video de portada va en bucle y sin sonido
+PORTADA_SECONDS = 20   # el video de portada va en bucle; suena solo si el visitante lo activa
 
 
 def slug(text):
@@ -60,10 +60,10 @@ def convert(src, name, hero, vertical):
     if not (video.exists() and poster.exists() and video.stat().st_mtime >= newest):
         print(f"  convirtiendo {src.name} ...", flush=True)
         width = 720 if vertical else (1600 if hero else 1280)
-        audio = ["-an"] if hero else ["-c:a", "aac", "-b:a", "112k"]
+        audio = ["-c:a", "aac", "-b:a", "112k"]
         tmp = OUT / f"{name}.parcial.mp4"
         ffmpeg("-i", str(src), "-t", str(PORTADA_SECONDS if hero else MAX_SECONDS),
-               "-map", "0:v:0", *([] if hero else ["-map", "0:a:0?"]),
+               "-map", "0:v:0", "-map", "0:a:0?",
                "-vf", f"scale='min({width},iw)':-2,format=yuv420p",
                "-c:v", "libx264", "-preset", "medium", "-crf", "24",
                "-maxrate", "2000k", "-bufsize", "4000k",

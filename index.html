@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Victor Frame | Filmmaker para cantantes y grupos: shows y giras</title>
-  <meta name="description" content="Videoclips y reels para artistas musicales. Registra tu show o gira nacional e internacional.">
+  <title>Victor Frame | Filmmaker y fotógrafo para cantantes y grupos</title>
+  <meta name="description" content="Videoclips, reels y fotografía para artistas musicales. Registra tu show o gira nacional e internacional.">
   <meta name="theme-color" content="#100f0d">
   <meta property="og:title" content="Victor Frame | El próximo contrato entra por los ojos">
-  <meta property="og:description" content="Filmmaker para cantantes y grupos. Registra tu show o gira.">
+  <meta property="og:description" content="Filmmaker y fotógrafo para cantantes y grupos. Registra tu show o gira.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preload" href="assets/fonts/Orkney-Bold.otf" as="font" type="font/otf" crossorigin>
@@ -23,6 +23,7 @@
     </a>
     <nav aria-label="Principal">
       <a href="#videos">Videos</a>
+      <a href="#fotos">Fotos</a>
       <a href="#servicios">Servicios</a>
       <a href="#giras">Giras</a>
     </nav>
@@ -35,7 +36,7 @@
       <div class="hero-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="hero-copy">
         <h1>El próximo contrato entra por los ojos.</h1>
-        <p>Filmmaker para cantantes y grupos en gira, dentro y fuera de Bolivia.</p>
+        <p>Filmmaker y fotógrafo para cantantes y grupos en gira, dentro y fuera de Bolivia.</p>
         <div class="actions">
           <a class="btn" href="#registro">Registrar show</a>
           <a class="btn btn-ghost" href="#videos" data-needs-clips>Ver videos</a>
@@ -51,6 +52,28 @@
       <div class="grid-shows" data-clips="shows"></div>
     </section>
 
+    <section class="section" id="fotos">
+      <div class="head reveal">
+        <h2>Fotografía</h2>
+        <p>Cantantes, bandas y escenarios. Toca una foto para verla completa.</p>
+      </div>
+      <div class="photos">
+        <button type="button" class="photo"><img src="assets/fotos/voz-agape.jpg" width="900" height="1600" loading="lazy" alt="Cantante con los ojos cerrados durante una sesión en vivo"></button>
+        <button type="button" class="photo"><img src="assets/fotos/voz-humo.jpg" width="900" height="1600" loading="lazy" alt="Cantante señalando hacia arriba entre humo de colores"></button>
+        <button type="button" class="photo"><img src="assets/fotos/vitral.jpg" width="900" height="1600" loading="lazy" alt="Cantante de traje blanco frente a una pantalla con vitrales"></button>
+        <button type="button" class="photo"><img src="assets/fotos/fuegos.jpg" width="900" height="1600" loading="lazy" alt="Fuegos artificiales sobre un concierto al aire libre"></button>
+        <button type="button" class="photo"><img src="assets/fotos/mural.jpg" width="1600" height="900" loading="lazy" alt="Artista con maquillaje de payaso frente a un mural"></button>
+        <button type="button" class="photo"><img src="assets/fotos/voz-velas.jpg" width="900" height="1600" loading="lazy" alt="Cantante frente a un micrófono clásico en luz cálida"></button>
+        <button type="button" class="photo"><img src="assets/fotos/chelo.jpg" width="900" height="1600" loading="lazy" alt="Chelista sonriendo mientras toca"></button>
+        <button type="button" class="photo"><img src="assets/fotos/trombon.jpg" width="900" height="1600" loading="lazy" alt="Trombonista en el escenario frente a una pantalla"></button>
+        <button type="button" class="photo"><img src="assets/fotos/percusion.jpg" width="900" height="1600" loading="lazy" alt="Percusionista y bajista en una sesión nocturna"></button>
+        <button type="button" class="photo"><img src="assets/fotos/voz-legacy.jpg" width="900" height="1600" loading="lazy" alt="Cantante con el micrófono bajo luces rojas"></button>
+        <button type="button" class="photo"><img src="assets/fotos/velas.jpg" width="900" height="1600" loading="lazy" alt="Salón iluminado con velas durante un concierto"></button>
+        <button type="button" class="photo"><img src="assets/fotos/mercado.jpg" width="1600" height="900" loading="lazy" alt="Artista con maquillaje de payaso en un mercado"></button>
+        <button type="button" class="photo"><img src="assets/fotos/violin.jpg" width="900" height="1600" loading="lazy" alt="Violinista concentrada en su instrumento"></button>
+      </div>
+    </section>
+
     <section class="section" id="servicios">
       <div class="head reveal">
         <h2>Lo que te llevas de cada fecha</h2>
@@ -63,6 +86,10 @@
         <article class="svc svc-b reveal">
           <h3>Reels verticales</h3>
           <p>Cortes listos para Instagram, TikTok y Shorts, para anunciar la siguiente fecha mientras todavía se habla de esta.</p>
+        </article>
+        <article class="svc svc-d reveal">
+          <h3>Fotografía</h3>
+          <p>Fotos del show y retratos de artista para tus afiches, portadas y redes.</p>
         </article>
       </div>
     </section>
@@ -152,6 +179,7 @@
           <legend>¿Qué necesitas?</legend>
           <label><input type="checkbox" name="servicio" value="Reels verticales"><span>Reels verticales</span></label>
           <label><input type="checkbox" name="servicio" value="Videoclip"><span>Videoclip</span></label>
+          <label><input type="checkbox" name="servicio" value="Fotografía"><span>Fotografía</span></label>
         </fieldset>
 
         <label class="field">Algo más que deba saber (opcional)
@@ -191,6 +219,11 @@
       </details>
     </section>
   </main>
+
+  <dialog class="viewer" aria-label="Foto ampliada">
+    <button type="button" class="btn btn-ghost btn-small" data-close>Cerrar</button>
+    <img alt="">
+  </dialog>
 
   <footer class="footer">
     <p class="footer-line">¿Ya tienes fecha?</p>

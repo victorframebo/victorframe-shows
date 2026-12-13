@@ -112,6 +112,16 @@
     $$('[data-needs-clips], .nav a[href="#videos"]').forEach((a) => a.remove());
   }
 
+  /* ---------- fotos ---------- */
+  const viewer = $(".viewer");
+  $$(".photo").forEach((b) => b.addEventListener("click", () => {
+    silence();
+    const img = $("img", b);
+    Object.assign($("img", viewer), { src: img.src, alt: img.alt });
+    viewer.showModal();
+  }));
+  viewer.addEventListener("click", (e) => { if (e.target === viewer || e.target.closest("[data-close]")) viewer.close(); });
+
   /* ---------- entrada suave ---------- */
   document.documentElement.classList.add("js");
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {

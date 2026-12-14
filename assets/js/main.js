@@ -114,13 +114,67 @@
 
   /* ---------- fotos ---------- */
   const viewer = $(".viewer");
-  $$(".photo").forEach((b) => b.addEventListener("click", () => {
-    silence();
+  const track = $(".viewer-track");
+  const photos = $$(".photo");
+  const current = () => Math.round(track.scrollTop / track.clientHeight) || 0;
+  const syncSteps = () => {
+    const i = current();
+    $$("[data-step]", viewer).forEach((b) => (b.disabled = b.dataset.step === "-1" ? i === 0 : i === photos.length - 1));
+  };
+  const step = (by) => track.scrollBy({
+    top: by * track.clientHeight,
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+
+  track.append(...photos.map((b) => {
     const img = $("img", b);
-    Object.assign($("img", viewer), { src: img.src, alt: img.alt });
-    viewer.showModal();
+    const slide = document.createElement("div");
+    slide.className = "viewer-slide";
+    slide.append(Object.assign(new Image(), { loading: "lazy", src: img.src, alt: img.alt }));
+    return slide;
   }));
-  viewer.addEventListener("click", (e) => { if (e.target === viewer || e.target.closest("[data-close]")) viewer.close(); });
+
+  photos.forEach((b, i) => b.addEventListener("click", () => {
+    silence();
+    viewer.showModal();
+    track.scrollTop = i * track.clientHeight;
+    syncSteps();
+  }));
+  track.addEventListener("scroll", syncSteps, { passive: true });
+  viewer.addEventListener("keydown", (e) => {
+    const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    step(by);
+  });
+  // con ratón o trackpad, cada gesto de scroll avanza una foto
+  let wheelLock = false;
+  let wheelTimer;
+  track.addEventListener("wheel", (e) => {
+    if (e.ctrlKey) return;
+    e.preventDefault();
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => (wheelLock = false), 200);
+    const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (wheelLock || Math.abs(delta) < 4) return;
+    wheelLock = true;
+    step(Math.sign(delta));
+  }, { passive: false });
+  // deslizar de lado también cambia de foto
+  let from = null;
+  track.addEventListener("touchstart", (e) => { from = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  track.addEventListener("touchend", (e) => {
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from.clientX;
+    const dy = e.changedTouches[0].clientY - from.clientY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    from = null;
+  }, { passive: true });
+  viewer.addEventListener("click", (e) => {
+    const by = e.target.closest("[data-step]");
+    if (by) step(Number(by.dataset.step));
+    else if (e.target.closest("[data-close]") || e.target.classList.contains("viewer-slide")) viewer.close();
+  });
 
   /* ---------- entrada suave ---------- */
   document.documentElement.classList.add("js");
